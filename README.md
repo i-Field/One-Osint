@@ -1,4 +1,4 @@
-# One OSINT Dashboard 
+# One OSINT Dashboard  
 
 ![One OSINT Dashboard — авторская иллюстрация](./src/assets/images/osint_editorial_hero_1798469066402.jpg)
 
