@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   BookmarkPlus,
   Check,
@@ -297,7 +297,7 @@ export default function App() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const targetType = autoDetectedNotice && !queryValue.includes(' ') ? autoDetectedNotice : queryType;
     if (autoDetectedNotice && targetType === autoDetectedNotice) {

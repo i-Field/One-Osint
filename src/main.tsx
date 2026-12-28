@@ -1,4 +1,4 @@
-import React from 'react';
+import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { clearAppCachesAndReload, registerServiceWorker } from './hooks/usePWA';
@@ -9,11 +9,11 @@ interface ErrorBoundaryState {
   message: string;
 }
 
-class AppErrorBoundary extends React.Component<
-  { children: React.ReactNode },
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
   ErrorBoundaryState
 > {
-  constructor(props: { children: React.ReactNode }) {
+  constructor(props: { children: ReactNode }) {
     super(props);
     this.state = { hasError: false, message: '' };
   }
@@ -52,13 +52,55 @@ class AppErrorBoundary extends React.Component<
   }
 }
 
+function showBootFallback(message: string) {
+  const rootEl = document.getElementById('root');
+  if (!rootEl || rootEl.childNodes.length > 0) return;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'min-h-dvh bg-[#0B0D10] text-[#F2F4F7] flex items-center justify-center p-6';
+
+  const card = document.createElement('div');
+  card.className = 'max-w-md w-full rounded-2xl border border-[#222730] bg-[#13161B] p-6 space-y-4';
+
+  const title = document.createElement('h1');
+  title.className = 'text-lg font-semibold';
+  title.textContent = 'One OSINT — ошибка запуска';
+
+  const pre = document.createElement('pre');
+  pre.className = 'p-3 rounded-xl bg-[#0B0D10] text-xs font-mono text-rose-400 overflow-x-auto';
+  pre.textContent = message;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'w-full min-h-[44px] rounded-xl bg-[#0EA5A4] text-sm font-medium text-white';
+  btn.textContent = 'Сбросить кэш и перезагрузить';
+  btn.addEventListener('click', () => void clearAppCachesAndReload());
+
+  card.append(title, pre, btn);
+  wrap.append(card);
+  rootEl.append(wrap);
+}
+
+window.addEventListener('error', (event) => {
+  showBootFallback(event.message || 'Runtime script error');
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason instanceof Error ? event.reason.message : String(event.reason);
+  showBootFallback(reason || 'Unhandled promise rejection');
+});
+
 registerServiceWorker();
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
-  createRoot(rootEl).render(
-    <AppErrorBoundary>
-      <App />
-    </AppErrorBoundary>
-  );
+  try {
+    createRoot(rootEl).render(
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
+    );
+  } catch (err) {
+    showBootFallback(err instanceof Error ? err.message : String(err));
+  }
 }

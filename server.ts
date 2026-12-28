@@ -2,6 +2,7 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 import path from 'node:path';
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import express, { type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 
@@ -366,6 +367,12 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
 
+  app.get('/sw.js', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    next();
+  });
+
   app.use('/api', (req, res, next) => {
     setProxyCors(req, res);
     if (req.method === 'OPTIONS') {
@@ -655,29 +662,93 @@ async function startServer() {
     }
   });
 
-  // Serve Vite middleware in dev, or built static files in prod
-  const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
+  // Serve built dist/ bundle with gzip whenever available for fast, deterministic
+  // mobile/iframe loads (falls back to Vite middleware if dist/ is not built yet).
+  const distPath = path.resolve(process.cwd(), 'dist');
+  const distIndex = path.join(distPath, 'index.html');
+  const hasDist = fs.existsSync(distIndex);
+
+  if (hasDist) {
+    const MIME: Record<string, string> = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.webmanifest': 'application/manifest+json; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.md': 'text/markdown; charset=utf-8',
+    };
+    const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.md']);
+
+    const sendFileOptimized = (req: Request, res: Response, filePath: string) => {
+      const ext = path.extname(filePath).toLowerCase();
+      const baseName = path.basename(filePath);
+      const mime = MIME[ext] || 'application/octet-stream';
+      res.setHeader('Content-Type', mime);
+
+      if (baseName === 'sw.js' || baseName === 'index.html') {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+      } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+
+      const raw = fs.readFileSync(filePath);
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      if (COMPRESSIBLE.has(ext) && raw.byteLength > 1024 && acceptEncoding.includes('gzip')) {
+        const gzipped = zlib.gzipSync(raw);
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Length', String(gzipped.byteLength));
+        res.end(gzipped);
+        return;
+      }
+      res.setHeader('Content-Length', String(raw.byteLength));
+      res.end(raw);
+    };
+
+    app.use((req, res, next) => {
+      if (req.path.startsWith('/api/') || (req.method !== 'GET' && req.method !== 'HEAD')) {
+        next();
+        return;
+      }
+      let safeRel = '';
+      try {
+        safeRel = decodeURIComponent(req.path).replace(/^\/+/, '');
+      } catch {
+        res.status(400).end('Bad request');
+        return;
+      }
+      const candidate = safeRel ? path.resolve(distPath, safeRel) : distIndex;
+      if (
+        (candidate === distIndex || candidate.startsWith(distPath + path.sep)) &&
+        fs.existsSync(candidate) &&
+        fs.statSync(candidate).isFile()
+      ) {
+        sendFileOptimized(req, res, candidate);
+        return;
+      }
+      if (!path.extname(safeRel)) {
+        sendFileOptimized(req, res, distIndex);
+        return;
+      }
+      next();
+    });
+  } else {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } else {
-    const distPath = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      const indexFile = path.join(distPath, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
-      } else {
-        res.status(404).send('Build output missing. Run npm run build.');
-      }
-    });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`One OSINT Dashboard listening on http://localhost:${PORT}`);
+    console.log(`One OSINT Dashboard listening on http://localhost:${PORT} (mode: ${hasDist ? 'dist' : 'vite-dev'})`);
   });
 }
 

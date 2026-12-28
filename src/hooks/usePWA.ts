@@ -95,8 +95,14 @@ export async function clearAppCachesAndReload(): Promise<void> {
 export function registerServiceWorker(): void {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
+  const isPreviewHost =
+    import.meta.env.DEV ||
+    window.location.hostname.startsWith('ais-dev-') ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+
   // In development/preview mode, remove any stale service worker so Vite modules never collide.
-  if (import.meta.env.DEV) {
+  if (isPreviewHost) {
     navigator.serviceWorker
       .getRegistrations()
       .then((regs) => {
