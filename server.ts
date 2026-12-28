@@ -679,11 +679,21 @@ async function startServer() {
       '.png': 'image/png',
       '.jpg': 'image/jpeg',
       '.jpeg': 'image/jpeg',
+      '.ico': 'image/x-icon',
+      '.woff2': 'font/woff2',
       '.md': 'text/markdown; charset=utf-8',
     };
     const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.md']);
 
-    const sendFileOptimized = (req: Request, res: Response, filePath: string) => {
+    const sendFileOptimized = (req: Request, res: Response, filePath: string, next: () => void) => {
+      let raw: Buffer;
+      try {
+        raw = fs.readFileSync(filePath);
+      } catch {
+        next();
+        return;
+      }
+
       const ext = path.extname(filePath).toLowerCase();
       const baseName = path.basename(filePath);
       const mime = MIME[ext] || 'application/octet-stream';
@@ -698,18 +708,17 @@ async function startServer() {
         res.setHeader('Cache-Control', 'no-cache');
       }
 
-      const raw = fs.readFileSync(filePath);
       const acceptEncoding = String(req.headers['accept-encoding'] || '');
       if (COMPRESSIBLE.has(ext) && raw.byteLength > 1024 && acceptEncoding.includes('gzip')) {
         const gzipped = zlib.gzipSync(raw);
         res.setHeader('Content-Encoding', 'gzip');
         res.setHeader('Vary', 'Accept-Encoding');
         res.setHeader('Content-Length', String(gzipped.byteLength));
-        res.end(gzipped);
+        res.end(req.method === 'HEAD' ? undefined : gzipped);
         return;
       }
       res.setHeader('Content-Length', String(raw.byteLength));
-      res.end(raw);
+      res.end(req.method === 'HEAD' ? undefined : raw);
     };
 
     app.use((req, res, next) => {
@@ -730,11 +739,11 @@ async function startServer() {
         fs.existsSync(candidate) &&
         fs.statSync(candidate).isFile()
       ) {
-        sendFileOptimized(req, res, candidate);
+        sendFileOptimized(req, res, candidate, next);
         return;
       }
       if (!path.extname(safeRel)) {
-        sendFileOptimized(req, res, distIndex);
+        sendFileOptimized(req, res, distIndex, next);
         return;
       }
       next();
