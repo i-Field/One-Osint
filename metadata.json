@@ -1,0 +1,6 @@
+{
+  "name": "One OSINT Dashboard",
+  "description": "Personal free public-data OSINT workspace for iPhone Safari PWA and desktop with RDAP, DNS DoH, crt.sh, Shodan InternetDB, Wayback CDX, WhatsMyName, Email MX, Phone formatting, Image links, IMEI Luhn check, Shortcuts, and Cloudflare Worker proxy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

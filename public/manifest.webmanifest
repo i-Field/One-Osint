@@ -1,0 +1,64 @@
+{
+  "id": "/",
+  "name": "One OSINT Dashboard",
+  "short_name": "One OSINT",
+  "description": "Free public-data OSINT workspace for iPhone Safari and desktop browsers: RDAP, DNS DoH, crt.sh, Shodan InternetDB, Wayback CDX, WhatsMyName, Email MX, Phone and Shortcuts.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
+  "categories": ["utilities", "developer", "security"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check Domain",
+      "short_name": "Domain",
+      "url": "/?type=domain&action=check"
+    },
+    {
+      "name": "Check Username",
+      "short_name": "Username",
+      "url": "/?type=username&action=check"
+    },
+    {
+      "name": "Check Email",
+      "short_name": "Email",
+      "url": "/?type=email&action=check"
+    },
+    {
+      "name": "Open Lens",
+      "short_name": "Lens",
+      "url": "/?type=image&action=open"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "value",
+      "url": "url"
+    }
+  }
+}
