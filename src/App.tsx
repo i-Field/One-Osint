@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { DeployKitView } from './components/DeployKitView';
+import heroArtwork from './assets/images/osint_editorial_hero_1798469066402.jpg';
 import { HistoryView } from './components/HistoryView';
 import { ImageInspector } from './components/ImageInspector';
 import { ResultCard } from './components/ResultCard';
@@ -421,7 +422,7 @@ export default function App() {
       <header className="sticky top-0 z-30 pt-safe border-b border-[#E4E7EC] dark:border-[#222730] bg-[#F7F8FA]/88 dark:bg-[#0B0D10]/88 backdrop-blur-md">
         <div className="max-w-6xl mx-auto h-[52px] px-4 sm:px-6 flex items-center justify-between gap-8">
           <a
-            href="/"
+            href="./"
             onClick={(e) => {
               e.preventDefault();
               setTab('inspect');
@@ -501,7 +502,7 @@ export default function App() {
             <section className="space-y-4">
               <div className="relative overflow-hidden rounded-3xl border border-[#E4E7EC] dark:border-[#222730] bg-[#0B0D10] min-h-[168px] sm:min-h-[204px] flex items-end">
                 <img
-                  src="/src/assets/images/osint_editorial_hero_1798469066402.jpg"
+                  src={heroArtwork}
                   alt={lang === 'ru' ? 'Авторская иллюстрация One OSINT Dashboard: оптические линзы и координатные кольца' : 'One OSINT Dashboard bespoke editorial illustration'}
                   referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover object-right opacity-90"

@@ -11,7 +11,10 @@ interface ShortcutsViewProps {
 export function ShortcutsView({ lang, onRunShortcut }: ShortcutsViewProps) {
   const t = COPY[lang];
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://your-domain.pages.dev';
+  const baseUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname.endsWith('/') ? window.location.pathname : window.location.pathname.replace(/\/[^/]*$/, '/')}`
+      : 'https://your-domain.pages.dev/';
 
   const items: Array<{
     id: string;
@@ -28,7 +31,7 @@ export function ShortcutsView({ lang, onRunShortcut }: ShortcutsViewProps) {
       type: 'domain',
       sample: 'example.com',
       nativeScheme: 'oneosint://check?type=domain&value=example.com',
-      pwaUrl: `${origin}/?type=domain&value=example.com&run=1`,
+      pwaUrl: `${baseUrl}?type=domain&value=example.com&run=1`,
     },
     {
       id: 'username',
@@ -36,7 +39,7 @@ export function ShortcutsView({ lang, onRunShortcut }: ShortcutsViewProps) {
       type: 'username',
       sample: 'torvalds',
       nativeScheme: 'oneosint://check?type=username&value=torvalds',
-      pwaUrl: `${origin}/?type=username&value=torvalds&run=1`,
+      pwaUrl: `${baseUrl}?type=username&value=torvalds&run=1`,
     },
     {
       id: 'email',
@@ -44,7 +47,7 @@ export function ShortcutsView({ lang, onRunShortcut }: ShortcutsViewProps) {
       type: 'email',
       sample: 'test@example.com',
       nativeScheme: 'oneosint://check?type=email&value=test@example.com',
-      pwaUrl: `${origin}/?type=email&value=test@example.com&run=1`,
+      pwaUrl: `${baseUrl}?type=email&value=test@example.com&run=1`,
     },
     {
       id: 'lens',
@@ -52,7 +55,7 @@ export function ShortcutsView({ lang, onRunShortcut }: ShortcutsViewProps) {
       type: 'image',
       sample: '',
       nativeScheme: 'oneosint://check?type=image&value=',
-      pwaUrl: `${origin}/?type=image`,
+      pwaUrl: `${baseUrl}?type=image`,
     },
     {
       id: 'save',
@@ -61,7 +64,7 @@ export function ShortcutsView({ lang, onRunShortcut }: ShortcutsViewProps) {
       sample: 'example.com',
       action: 'save',
       nativeScheme: 'oneosint://save?type=domain&value=example.com',
-      pwaUrl: `${origin}/?type=domain&value=example.com&action=save`,
+      pwaUrl: `${baseUrl}?type=domain&value=example.com&action=save`,
     },
   ];
 

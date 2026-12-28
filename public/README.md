@@ -1,6 +1,6 @@
 # One OSINT Dashboard
 
-![One OSINT Dashboard — авторская иллюстрация](/src/assets/images/osint_editorial_hero_1798469066402.jpg)
+![One OSINT Dashboard — авторская иллюстрация](./src/assets/images/osint_editorial_hero_1798469066402.jpg)
 
 Бесплатный личный OSINT-дэшборд для **iPhone 16 Pro (iOS Safari PWA)** и десктопа.  
 Работает без подписок, без платных API и без платного Apple Developer Account.

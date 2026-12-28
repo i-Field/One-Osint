@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
+import heroArtwork from '../assets/images/osint_editorial_hero_1798469066402.jpg';
+import compassArtwork from '../assets/images/osint_compass_emblem_1798469067929.jpg';
 import { COPY } from '../lib/i18n';
 import { triggerFileDownload } from '../lib/storage';
 import type { Language } from '../types/osint';
@@ -9,17 +11,17 @@ interface DeployKitViewProps {
 }
 
 const FILES = [
-  { id: 'worker', name: 'worker.js', path: '/worker.js', mime: 'text/javascript;charset=utf-8' },
-  { id: 'manifest', name: 'manifest.webmanifest', path: '/manifest.webmanifest', mime: 'application/manifest+json;charset=utf-8' },
-  { id: 'sw', name: 'sw.js', path: '/sw.js', mime: 'text/javascript;charset=utf-8' },
-  { id: 'readme', name: 'README.md', path: '/README.md', mime: 'text/markdown;charset=utf-8' },
+  { id: 'worker', name: 'worker.js', path: './worker.js', mime: 'text/javascript;charset=utf-8' },
+  { id: 'manifest', name: 'manifest.webmanifest', path: './manifest.webmanifest', mime: 'application/manifest+json;charset=utf-8' },
+  { id: 'sw', name: 'sw.js', path: './sw.js', mime: 'text/javascript;charset=utf-8' },
+  { id: 'readme', name: 'README.md', path: './README.md', mime: 'text/markdown;charset=utf-8' },
 ] as const;
 
 const ARTWORKS = [
   {
     id: 'hero',
     name: 'osint-editorial-hero.jpg',
-    path: '/src/assets/images/osint_editorial_hero_1798469066402.jpg',
+    path: heroArtwork,
     ratio: 'aspect-video',
     title: { ru: 'Обложка для README (16:9)', en: 'README Cover Artwork (16:9)' },
     caption: {
@@ -30,7 +32,7 @@ const ARTWORKS = [
   {
     id: 'emblem',
     name: 'osint-compass-emblem.jpg',
-    path: '/src/assets/images/osint_compass_emblem_1798469067929.jpg',
+    path: compassArtwork,
     ratio: 'aspect-square',
     title: { ru: 'Авторская эмблема (1:1)', en: 'Authorial Emblem (1:1)' },
     caption: {

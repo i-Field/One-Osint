@@ -44,9 +44,10 @@ iPhone Safari PWA  →  Cloudflare Worker (GET-прокси)  →  Беспла�
 3. Build command: `npm run build`, Build output directory: `dist`.
 4. Откройте выданный адрес `https://<project>.pages.dev` и укажите его в `ALLOWED_ORIGIN` воркера.
 
-**GitHub Pages:**
-1. Соберите проект (`npm run build`) и опубликуйте папку `dist`.
-2. Укажите `https://<user>.github.io` в `ALLOWED_ORIGIN`.
+**GitHub Pages (автоматически через GitHub Actions):**
+1. В репозитории откройте **Settings → Pages → Build and deployment → Source** и выберите **GitHub Actions** (если оставить «Deploy from a branch», GitHub отдаст несобранный исходник с белым экраном).
+2. Файл `.github/workflows/deploy.yml` уже добавлен — при каждом пуше в `main` он сам выполнит `npm run build` (с `base: './'`) и опубликует папку `dist/`.
+3. Укажите `https://<user>.github.io` в `ALLOWED_ORIGIN` воркера.
 
 ### 3. Установка на iPhone 16 Pro (1 минута)
 1. Откройте URL приложения в **Safari**.

@@ -12,11 +12,12 @@ export function usePWAInstall() {
 
   useEffect(() => {
     const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
+      (typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: standalone)').matches) ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsInstalled(isStandalone);
 
-    const ua = window.navigator.userAgent.toLowerCase();
+    const ua = (window.navigator.userAgent || '').toLowerCase();
     setIsIOS(/iphone|ipad|ipod/.test(ua));
 
     const handleBeforeInstall = (e: Event) => {
@@ -75,10 +76,44 @@ export function useOnlineStatus() {
   return isOnline;
 }
 
+export async function clearAppCachesAndReload(): Promise<void> {
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch {
+    // ignore cleanup errors
+  }
+  window.location.reload();
+}
+
 export function registerServiceWorker(): void {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+
+  // In development/preview mode, remove any stale service worker so Vite modules never collide.
+  if (import.meta.env.DEV) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => {
+        if (regs.length > 0) {
+          return Promise.all(regs.map((r) => r.unregister())).then(() => {
+            if ('caches' in window) {
+              return caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))));
+            }
+          });
+        }
+      })
+      .catch(() => undefined);
+    return;
+  }
+
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    navigator.serviceWorker.register('./sw.js').catch(() => undefined);
   });
 }
 
